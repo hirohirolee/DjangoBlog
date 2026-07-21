@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SmartTV — 極致視聽，智慧生活</title>
+  <style>
+  /* ── Reset & Base ── */
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --font-system: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+                   "Helvetica Neue", Arial, "Noto Sans TC", sans-serif;
+    --color-bg: #000;
+    --color-text: #f5f5f7;
+    --color-text-muted: #86868b;
+    --color-link: #2997ff;
+    --color-link-hover: #0077ed;
+    --hero-height: 650px;
+    --nav-height: 44px;
+    --apple-cdn: https://www.apple.com;
+  }
+
+  html { font-size: 17px; -webkit-font-smoothing: antialiased; }
+
+  body {
+    font-family: var(--font-system);
+    background: var(--color-bg);
+    color: var(--color-text);
+    line-height: 1.47059;
+    letter-spacing: -0.022em;
+  }
+
+  a { color: var(--color-link); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+
+  img { display: block; max-width: 100%; }
+
+  /* ── Navigation ── */
+  .nav {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    height: var(--nav-height);
+    background: rgba(0, 0, 0, 0.8);
+    backdrop-filter: saturate(180%) blur(20px);
+    -webkit-backdrop-filter: saturate(180%) blur(20px);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  }
+
+  .nav-inner {
+    max-width: 1008px;
+    margin: 0 auto;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 22px;
+  }
+
+  .nav-logo {
+    font-size: 1.2rem;
+    font-weight: 600;
+    color: var(--color-text);
+    text-decoration: none;
+    letter-spacing: -0.03em;
+  }
+
+  .nav-logo:hover { text-decoration: none; opacity: 0.8; }
+
+  .nav-links {
+    display: flex;
+    gap: 28px;
+    list-style: none;
+  }
+
+  .nav-links a {
+    font-size: 0.75rem;
+    color: var(--color-text-muted);
+    text-decoration: none;
+    transition: color 0.2s;
+  }
+
+  .nav-links a:hover { color: var(--color-text); text-decoration: none; }
+
+  /* ── Main ── */
+  .main { width: 100%; overflow: hidden; }
+
+  .section { position: relative; width: 100%; }
+
+  /* ── Hero Tile ── */
+  .section-hero { background: #000; }
+
+  .tile-wrapper {
+    position: relative;
+    width: 100%;
+    min-height: var(--hero-height);
+    overflow: hidden;
+    text-align: center;
+  }
+
+  .theme-dark {
+    background: #000;
+    color: var(--color-text);
+  }
+
+  .tile-link {
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    display: block;
+    text-indent: -9999px;
+    overflow: hidden;
+  }
+
+  /* 修正：為文字加上局部遮罩，確保文字絕對清晰，不被亮色圖片吃掉 */
+  .tile-content {
+    position: relative;
+    z-index: 5;
+    padding: 55px 22px 0;
+    background: linear-gradient(to bottom, rgba(0,0,0,0.9) 0%, rgba(0,0,0,0.5) 70%, transparent 100%);
+    padding-bottom: 30px;
+  }
+
+  .tile-copy-wrapper { margin-bottom: 14px; }
+
+  .tile-eyebrow {
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: #ff453a; /* 明亮的警示紅，更清晰 */
+    letter-spacing: 0.02em;
+    margin-bottom: 8px;
+  }
+
+  .tile-headline {
+    font-size: clamp(2.5rem, 6vw, 3.5rem);
+    font-weight: 700;
+    letter-spacing: -0.04em;
+    line-height: 1.05;
+    margin-bottom: 6px;
+    color: #ffffff;
+    text-shadow: 0 2px 12px rgba(0,0,0,1); /* 強調字體陰影 */
+  }
+
+  .tile-subheadline {
+    font-size: clamp(1.1rem, 2.5vw, 1.35rem);
+    font-weight: 400;
+    color: #f5f5f7; /* 改回純白灰色系 */
+    letter-spacing: 0.01em;
+    max-width: 600px;
+    margin: 0 auto;
+    text-shadow: 0 2px 8px rgba(0,0,0,1);
+  }
+
+  .tile-cta,
+  .tile-ctas {
+    display: flex;
+    gap: 28px;
+    align-items: center;
+    justify-content: center;
+    margin-top: 18px;
+  }
+
+  .cta-link,
+  .button {
+    font-size: 1.05rem;
+    color: var(--color-link);
+    text-decoration: none;
+    transition: color 0.2s;
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-family: inherit;
+  }
+
+  .cta-link:hover,
+  .button:hover { color: var(--color-link-hover); text-decoration: underline; }
+
+  .cta-link::after,
+  .button::after {
+    content: " ›";
+    font-size: 1.1em;
+  }
+
+  .button-secondary {
+    color: var(--color-link);
+  }
+
+  /* 修正：100% 還原原廠定位機制，防止圖片往下溢出導致下方區塊破圖[cite: 2] */
+  .tile-image-wrapper {
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 100%;
+    max-width: 1008px;
+    z-index: 1;
+    pointer-events: none;
+  }
+
+  .tile-image-wrapper picture,
+  .tile-image-wrapper img {
+    width: 100%;
+    height: auto;
+    object-fit: contain; /* 還原原廠等比例縮放，絕不破圖[cite: 2] */
+  }
+
+  /* ── Feature Grid ── */
+  .section-features {
+    background: #000;
+    padding: 12px 12px 60px;
+  }
+
+  .features-inner {
+    max-width: 1008px;
+    margin: 0 auto;
+  }
+
+  .features-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+  }
+
+  .feature-tile {
+    position: relative;
+    background: #1d1d1f;
+    border-radius: 18px;
+    min-height: 380px;
+    overflow: hidden;
+    transition: transform 0.3s ease;
+  }
+
+  .feature-tile:hover { transform: scale(1.01); }
+
+  .feature-tile .tile-link { border-radius: 18px; z-index: 3; }
+
+  .feature-tile .tile-content {
+    padding: 36px 28px 0;
+    text-align: left;
+    position: relative;
+    z-index: 5;
+  }
+
+  .feature-title {
+    font-size: 1.35rem;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    margin-bottom: 8px;
+    color: #fff;
+  }
+
+  .feature-desc {
+    font-size: 0.88rem;
+    color: var(--color-text-muted);
+    line-height: 1.5;
+    max-width: 90%;
+  }
+
+  .feature-cta {
+    position: absolute;
+    bottom: 28px;
+    left: 28px;
+    font-size: 0.88rem;
+    color: var(--color-link);
+    z-index: 4;
+  }
+
+  .feature-image-wrapper {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 55%;
+    overflow: hidden;
+    z-index: 1;
+  }
+
+  .feature-image-wrapper img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center bottom;
+  }
+
+  /* ── Articles Preview ── */
+  .section-articles {
+    background: #f5f5f7;
+    color: #1d1d1f;
+    padding: 80px 22px;
+  }
+
+  .articles-inner {
+    max-width: 1008px;
+    margin: 0 auto;
+  }
+
+  .section-title {
+    font-size: 2.5rem;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    text-align: center;
+    margin-bottom: 48px;
+    color: #1d1d1f;
+  }
+
+  .article-list {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20px;
+    list-style: none;
+  }
+
+  .article-card {
+    background: #fff;
+    border-radius: 18px;
+    overflow: hidden;
+    transition: box-shadow 0.3s;
+  }
+
+  .article-card:hover {
+    box-shadow: 0 4px 24px rgba(0, 0, 0, 0.1);
+  }
+
+  .article-thumb {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    background: #e8e8ed;
+  }
+
+  /* 修正：卡片與縮圖全面改為穩定的 Unsplash 線上高解析電視圖片網址 */
+  .article-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .article-body { padding: 24px 28px 28px; }
+
+  .article-date {
+    font-size: 0.75rem;
+    color: #86868b;
+    margin-bottom: 8px;
+  }
+
+  .article-title {
+    font-size: 1.2rem;
+    font-weight: 600;
+    margin-bottom: 8px;
+    color: #1d1d1f;
+  }
+
+  .article-excerpt {
+    font-size: 0.88rem;
+    color: #6e6e73;
+    line-height: 1.5;
+  }
+
+  /* ── Footer ── */
+  .footer {
+    background: #f5f5f7;
+    border-top: 1px solid #d2d2d7;
+    padding: 20px 22px;
+    text-align: center;
+    font-size: 0.75rem;
+    color: #6e6e73;
+  }
+
+  /* ── Responsive ── */
+  @media (max-width: 734px) {
+    .nav-links { display: none; }
+    .features-grid { grid-template-columns: 1fr; }
+    .article-list { grid-template-columns: 1fr; }
+    .tile-cta, .tile-ctas { flex-direction: column; gap: 12px; }
+    :root { --hero-height: 580px; }
+  }
+  </style>
+</head>
+<body>
+
+  <nav class="nav" role="navigation" aria-label="主選單">
+    <div class="nav-inner">
+      <a class="nav-logo" href="/">SmartTV</a>
+      <ul class="nav-links">
+        <li><a href="#articles">最新機型</a></li>
+        <li><a href="#features">產品特色</a></li>
+        <li><a href="/admin/">電視設定</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <main class="main">
+
+    <!-- Hero：完美修正版 -->
+    <section class="section section-hero" aria-label="主要推薦">
+      <div class="tile-wrapper theme-dark" data-tile-id="hero">
+
+        <a class="tile-link"
+           href="#articles"
+           aria-hidden="true"
+           tabindex="-1">了解更多</a>
+
+        <div class="tile-content">
+          <div class="tile-copy-wrapper">
+            <p class="tile-eyebrow">全新旗艦登場</p>
+            <h1 class="tile-headline">SmartTV Pro</h1>
+            <p class="tile-subheadline">
+              超乎想像的色彩層次，顛覆你的客廳視覺。<br>
+              極致畫質、極速流暢，專為追求完美的家庭影音而生。
+            </p>
+          </div>
+          <div class="tile-ctas">
+            <a class="button" href="#articles">瀏覽規格</a>
+            <a class="button button-secondary" href="/admin/">開始選購</a>
+          </div>
+        </div>
+
+        <!-- 還原原廠包裝與比例，全面改用高品質電視主圖[cite: 2] -->
+        <div class="tile-image-wrapper">
+          <img
+            src="https://images.unsplash.com/photo-1593305841991-05c297ba4575?auto=format&fit=crop&w=1008&q=80"
+            alt="旗艦電視展示圖" />
+        </div>
+
+      </div>
+    </section>
+
+    <!-- Feature Tiles -->
+    <section class="section section-features" id="features" aria-label="平台特色">
+      <div class="features-inner">
+        <div class="features-grid">
+
+          <article class="feature-tile theme-dark">
+            <div class="tile-content">
+              <h2 class="feature-title">量子點顯色技術</h2>
+              <p class="feature-desc">
+                基於新一代晶片驅動，十億種真實色彩精準呈現，讓黑夜更深邃、白晝更耀眼。
+              </p>
+            </div>
+            <div class="feature-image-wrapper">
+              <img src="https://images.unsplash.com/photo-1552820728-8b83bb6b773f?auto=format&fit=crop&w=600&q=80" alt="極致色彩技術" />
+            </div>
+            <a class="feature-cta" href="#articles">了解更多 ›</a>
+          </article>
+
+          <article class="feature-tile theme-dark">
+            <div class="tile-content">
+              <h2 class="feature-title">智慧家居核心</h2>
+              <p class="feature-desc">
+                內建物聯網智慧控制面板，無需繁雜設定即可隨手管理、切換所有家中的連線設備。
+              </p>
+            </div>
+            <div class="feature-image-wrapper">
+              <img src="https://images.unsplash.com/photo-1567538096630-e0c55bd6374c?auto=format&fit=crop&w=600&q=80" alt="智慧中樞操控" />
+            </div>
+            <a class="feature-cta" href="/admin/">進入設定 ›</a>
+          </article>
+
+          <article class="feature-tile theme-dark">
+            <div class="tile-content">
+              <h2 class="feature-title">144Hz 暢快電競</h2>
+              <p class="feature-desc">
+                支援極致動態刷新技術，專注於流暢感受，讓主機遊戲畫面無撕裂、體育賽事更清晰。
+              </p>
+            </div>
+            <div class="feature-image-wrapper">
+              <img src="https://images.unsplash.com/photo-1542751371-adc38448a05e?auto=format&fit=crop&w=600&q=80" alt="高刷電競流暢體驗" />
+            </div>
+            <a class="feature-cta" href="#">了解更多 ›</a>
+          </article>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- Articles Preview -->
+    <section class="section section-articles" id="articles" aria-label="機型選購">
+      <div class="articles-inner">
+        <h2 class="section-title">旗艦款式推薦</h2>
+        <ul class="article-list">
+
+          <li class="article-card">
+            <div class="article-thumb">
+              <img src="https://images.unsplash.com/photo-1616469829581-73993eb86b02?auto=format&fit=crop&w=600&q=80" alt="Mini-LED 大電視" />
+            </div>
+            <div class="article-body">
+              <p class="article-date">2026 年新款</p>
+              <h3 class="article-title">8K Mini-LED 劇院系列 (75吋/85吋)</h3>
+              <p class="article-excerpt">
+                動態獨立控光分割區，搭配頂級立體環繞音效音響，在家就能享受媲美頂級影廳的沉浸式震撼體驗。
+              </p>
+            </div>
+          </li>
+
+          <li class="article-card">
+            <div class="article-thumb">
+              <img src="https://images.unsplash.com/photo-1593784991095-a205069470b6?auto=format&fit=crop&w=600&q=80" alt="OLED 極薄電視" />
+            </div>
+            <div class="article-body">
+              <p class="article-date">熱銷經典</p>
+              <h3 class="article-title">4K OLED 極薄美學系列 (65吋)</h3>
+              <p class="article-excerpt">
+                極致纖薄機身完美貼合牆面，自發光像素帶來絕對完美的純黑與無限對比度，兼顧空間美學與極致畫質。
+              </p>
+            </div>
+          </li>
+
+          <li class="article-card">
+            <div class="article-thumb">
+              <img src="https://images.unsplash.com/photo-1545454675-3531b543be5d?auto=format&fit=crop&w=600&q=80" alt="客廳視聽環境" />
+            </div>
+            <div class="article-body">
+              <p class="article-date">客製指南</p>
+              <h3 class="article-title">安裝與全屋無線音響壁掛指南</h3>
+              <p class="article-excerpt">
+                提供完整的客廳動線、最佳觀影距離計算公式，以及多聲道環繞喇叭定位設置的最佳化教學。
+              </p>
+            </div>
+          </li>
+
+          <li class="article-card">
+            <div class="article-thumb">
+              <img src="https://images.unsplash.com/photo-1595769816263-9b910be24d5f?auto=format&fit=crop&w=600&q=80" alt="影音娛樂串流" />
+            </div>
+            <div class="article-body">
+              <p class="article-date">操作說明</p>
+              <h3 class="article-title">影音串流整合與多元帳號管理</h3>
+              <p class="article-excerpt">
+                一次設定完成所有熱門影音平台（Netflix, YouTube 等）的最佳畫質輸出，輕鬆切換家庭成員的專屬觀看紀錄。
+              </p>
+            </div>
+          </li>
+
+        </ul>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="footer">
+    <p>Copyright © 2026 SmartTV. 保留一切權利。</p>
+  </footer>
+
+</body>
+</html>

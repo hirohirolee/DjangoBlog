@@ -15,10 +15,9 @@ Including another URLconf
     2. Add a URL to urlpatterns:  path('blog/', include('blog.urls'))
 """
 from django.contrib import admin
-from django.urls import path
-from article.views import index  # 1. 確保這裡匯入的是 index，不是 posts
+from django.urls import path, include
 
 urlpatterns = [
     path('admin/', admin.site.urls),
-    path('', index),             # 2. 這裡對應的也是 index
+    path('', include('article.urls')),  # 把所有的路由分配權交給 article/urls.py 處理
 ]
